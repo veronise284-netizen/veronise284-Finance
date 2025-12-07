@@ -1,0 +1,2958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Finance Personal Tracker</title>
+<style>
+  /* Reset & base */
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  body, input, select, button, textarea {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0; padding: 0;
+    color: #333;
+  }
+  body {
+    background: #f6fcfa;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+  input, select, button, textarea {
+    outline-offset: 2px;
+  }
+
+  /* Containers */
+  #app {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* Sidebar */
+  #sidebar {
+    background: #fff;
+    padding: 2rem 1rem;
+    border-right: 1px solid #e7f4eb;
+    width: 240px;
+    display: flex;
+    flex-direction: column;
+  }
+  #sidebar .logo {
+    font-weight: 700;
+    font-size: 1.4rem;
+    color: #10b981;
+    margin-bottom: 0.2rem;
+  }
+  #sidebar .tagline {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6c7988;
+    margin-bottom: 2.5rem;
+    user-select: none;
+  }
+  #sidebar nav {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+  #sidebar nav a {
+    display: flex;
+    align-items: center;
+    padding: 0.8rem 1rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    font-size: 1rem;
+    color: #141828;
+    user-select: none;
+    transition: background-color 0.2s;
+  }
+  #sidebar nav a.active,
+  #sidebar nav a:hover {
+    background: #10b981;
+    color: #fff;
+  }
+  #sidebar nav a svg {
+    margin-right: 0.6rem;
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+    flex: none;
+  }
+  #sidebar #signoutBtn {
+    user-select: none;
+    text-align: center;
+    white-space: nowrap;
+    border: 1.5px solid #e7f4eb;
+    padding: 0.5rem;
+    border-radius: 1rem;
+    background: transparent;
+    margin-top: 2rem;
+    font-weight: 600;
+    color: #141828;
+    transition: all 0.25s;
+  }
+  #sidebar #signoutBtn:hover {
+    border-color: #f87171;
+    background: #f87171;
+    color: white;
+  }
+
+  /* Main content */
+  #mainContent {
+    flex: 1;
+    overflow-y: auto;
+    padding: 2rem 3rem;
+  }
+  h1 {
+    font-size: 2rem;
+    font-weight: 900;
+    margin-bottom: 0.3rem;
+  }
+  h2, h3 {
+    margin-top: 0;
+  }
+  p.subtitle {
+    color: #667085;
+    font-weight: 500;
+    font-size: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* Login/Register Container */
+  #loginRegister {
+    width: 380px;
+    max-width: 92%;
+    /* position on right side of viewport for marketing + card layout */
+    position: absolute;
+    right: 6%;
+    top: 50%;
+    transform: translateY(-50%);
+    margin: 0;
+    background: white;
+    padding: 2.5rem 2.25rem;
+    border-radius: 1.3rem;
+    box-shadow: 0 10px 24px -6px rgb(75 68 94 / 0.07);
+    user-select: none;
+    z-index: 60;
+  }
+  #loginRegister .logo-container {
+    text-align: center;
+    margin-bottom: 1.6rem;
+  }
+  #loginRegister .logo-container svg {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 0.3rem;
+    fill: #10b981;
+  }
+  #loginRegister h1 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+  }
+
+  /* Tabs */
+  #loginRegister .tabs {
+    display: flex;
+    margin: 1.25rem 0 1.8rem;
+    gap: 0.6rem;
+    user-select: none;
+  }
+  #loginRegister .tab {
+    flex: 1;
+    padding: 0.6rem 0.9rem;
+    font-weight: 700;
+    font-size: 0.98rem;
+    cursor: pointer;
+    color: #64748b;
+    background: transparent;
+    border-radius: 999px;
+    transition: background-color 0.18s, color 0.18s;
+    text-align: center;
+    border: 1px solid transparent;
+  }
+  #loginRegister .tab.active {
+    color: #0f1724;
+    background: #ffffff;
+    box-shadow: 0 6px 18px rgba(16,185,129,0.08);
+    border: 1px solid #eef6f2;
+  }
+
+  /* Form Controls */
+  form label {
+    display: block;
+    font-weight: 700;
+    color: #141828;
+    margin-bottom: 0.4rem;
+  }
+  form input, form select {
+    width: 100%;
+    padding: 0.95rem 1rem 0.95rem 3.2rem;
+    border: 1px solid #eef2f6;
+    border-radius: 12px;
+    font-weight: 700;
+    color: #0f1724;
+    background: #ffffff;
+    font-size: 0.98rem;
+    margin-bottom: 1rem;
+    transition: border-color 0.18s, box-shadow 0.18s;
+  }
+  form input::placeholder {
+    color: #9ca3af;
+  }
+  form input:focus, form select:focus {
+    border-color: #10b981;
+    background: white;
+    color: #141828;
+  }
+  form .input-icon {
+    position: relative;
+  }
+  form .input-icon svg {
+    position: absolute;
+    left: 0.9rem;
+    top: 50%;
+    transform: translateY(-50%);
+    fill: #94a3b8;
+    width: 18px;
+    height: 18px;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  /* Password note */
+  .password-note {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #94a3b8;
+    margin-top: -1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    width: 100%;
+    padding: 1rem 0;
+    font-weight: 700;
+    font-size: 1.1rem;
+    border-radius: 1rem;
+    background: #10b981;
+    border: none;
+    color: white;
+    transition: background 0.2s;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: #059669;
+  }
+  .btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Continue with separator */
+  .continue-with {
+    display: flex;
+    align-items: center;
+    font-size: 0.9rem;
+    color: #667085;
+    margin: 1.8rem 0 1.5rem;
+  }
+  .continue-with hr {
+    flex: 1;
+    border: none;
+    border-bottom: 1px solid #e7f4eb;
+  }
+  .continue-with span {
+    padding: 0 0.9rem;
+    user-select: none;
+  }
+
+  /* Marketing panel shown beside login card for logged-out view */
+  #marketing {
+    position: absolute;
+    left: 6%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 48%;
+    max-width: 720px;
+    color: #0f1724;
+    z-index: 50;
+    user-select: none;
+  }
+  #marketing .marketing-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 14px;
+    background: #e6f9ee;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.2rem;
+    font-size: 28px;
+  }
+  #marketing h1 {
+    font-size: 2.6rem;
+    margin: 0 0 0.6rem 0;
+    color: #061226;
+  }
+  #marketing p.lead {
+    color: #6b7280;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    max-width: 62ch;
+    margin-bottom: 1.4rem;
+  }
+  #marketing ul.features {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  #marketing ul.features li {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-bottom: 0.9rem;
+    color: #0f1724;
+    font-weight: 600;
+  }
+  #marketing ul.features li::before{
+    content: '';
+    width: 10px;
+    height: 10px;
+    background: #10b981;
+    border-radius: 999px;
+    display: inline-block;
+  }
+
+  /* Google button */
+  .btn-google {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 1rem;
+    background: #fff;
+    border: 1.5px solid #e7f4eb;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 0.9rem 0;
+    color: #141828;
+    user-select: none;
+    transition: all 0.25s;
+  }
+  .btn-google:hover {
+    background: #f7faf9;
+  }
+  .btn-google svg {
+    width: 18px; height: 18px;
+    fill: #141828;
+    user-select: none;
+  }
+
+  /* Content Pages */
+  section.page-section {
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  /* Dashboard Cards */
+  .dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1.75rem;
+    margin-bottom: 3rem;
+  }
+  .card {
+    background: white;
+    border-radius: 1.25rem;
+    padding: 1.7rem 2.3rem;
+    box-shadow: 0 2px 8px rgb(25 31 38 / 0.04);
+    user-select: none;
+  }
+  .card p {
+    margin: 0;
+    font-weight: 600;
+    color: #667085;
+    font-size: 0.9rem;
+  }
+  .card h2 {
+    margin: 0.3rem 0 0;
+    font-weight: 900;
+    font-size: 1.7rem;
+    color: #111827;
+    letter-spacing: -0.02em;
+  }
+  .card .icon {
+    float: right;
+    background: #ecfdf6;
+    border-radius: 10px;
+    padding: 6px 8px;
+    margin-top: -0.75rem;
+    font-size: 14px;
+  }
+  .green-text {
+    color: #10b981;
+  }
+  .red-text {
+    color: #ef4444;
+  }
+
+  /* Line chart placeholder */
+  #lineChartContainer {
+    max-width: 860px;
+    background: white;
+    border-radius: 1.25rem;
+    padding: 1rem 2rem 2rem;
+    margin-bottom: 3rem;
+    box-shadow: 0 2px 8px rgb(25 31 38 / 0.04);
+    user-select: none;
+  }
+  #lineChartSection h3 {
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+  /* Recent transactions list */
+  #recentTransactions {
+    max-width: 860px;
+    background: white;
+    border-radius: 1.25rem;
+    padding: 0.3rem 1rem 1rem 1rem;
+    box-shadow: 0 2px 8px rgb(25 31 38 / 0.04);
+    user-select: none;
+  }
+  #recentTransactions h3 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    font-weight: 700;
+  }
+  .transaction-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 1.25rem 0.8rem;
+    border-bottom: 1px solid #e7f4eb;
+    align-items: center;
+  }
+  .transaction-item:last-child {
+    border: none;
+  }
+  .transaction-item .left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .transaction-icon {
+    background: #f0fdf7;
+    border-radius: 8px;
+    padding: 6px;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #10b981;
+    font-size: 18px;
+    flex-shrink: 0;
+    user-select: none;
+  }
+  .transaction-icon.expense {
+    background: #fff1f2;
+    color: #ef4444;
+  }
+  .transaction-texts {
+    display: flex;
+    flex-direction: column;
+    color: #141828;
+    font-weight: 600;
+    font-size: 1rem;
+    gap: 0.07rem;
+  }
+  .transaction-subtext {
+    font-weight: 500;
+    color: #667085;
+    font-size: 0.875rem;
+    margin-top: 1px;
+  }
+  .transaction-amount {
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+  .transaction-amount.income {
+    color: #10b981;
+  }
+  .transaction-amount.expense {
+    color: #ef4444;
+  }
+  .transaction-date {
+    font-weight: 500;
+    color: #667085;
+    font-size: 0.825rem;
+    margin-top: 2px;
+  }
+
+  /* Transactions Page */
+  .filters-bar {
+    background: white;
+    border-radius: 1.3rem;
+    padding: 1rem 1.5rem;
+    box-shadow: 0 2px 8px rgb(25 31 38 / 0.04);
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    user-select: none;
+  }
+  .filter-search input {
+    width: 220px;
+    background: #f7faf9;
+    border: 1.5px solid #e7f4eb;
+    padding: 0.9rem 1rem;
+    border-radius: 1rem;
+    font-weight: 600;
+    font-size: 1rem;
+    color: #667085;
+    transition: border-color 0.2s;
+  }
+  .filter-search input::placeholder {
+    color: #9ca3af;
+  }
+  .filter-search input:focus {
+    border-color: #10b981;
+    background: white;
+    color: #141828;
+  }
+  .filter-category select {
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 0.9rem 1rem;
+    border-radius: 1rem;
+    background: #f7faf9;
+    border: 1.5px solid #e7f4eb;
+    color: #667085;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.2s;
+  }
+  .filter-category select:focus {
+    border-color: #10b981;
+    background: white;
+    color: #141828;
+  }
+
+  .btn-add-trans {
+    border-radius: 1rem;
+    padding: 0.9rem 1.7rem;
+    font-weight: 600;
+    font-size: 1rem;
+    background: #10b981;
+    border: none;
+    color: white;
+    user-select: none;
+    white-space: nowrap;
+    transition: background 0.25s;
+  }
+  .btn-add-trans:hover {
+    background: #059669;
+  }
+
+  /* Transaction list extending */
+  #transactionsList {
+    max-width: 860px;
+    background: white;
+    border-radius: 1.25rem;
+    padding: 0.4rem 1rem 1rem 1rem;
+    box-shadow: 0 2px 8px rgb(25 31 38 / 0.04);
+  }
+
+  /* Modal */
+  #modalOverlay {
+    display: none; /* activated via JS */
+    position: fixed;
+    inset: 0;
+    background: rgb(0 0 0 / 0.15);
+    backdrop-filter: blur(3px);
+    z-index: 1000;
+    padding: 1rem;
+    overflow-y: auto;
+  }
+  #modalOverlay.active {
+    display: block;
+  }
+  #modalContent {
+    background: white;
+    border-radius: 1.25rem;
+    max-width: 520px;
+    margin: 3rem auto;
+    padding: 1.8rem 2rem 2rem 2rem;
+    box-shadow: 0 10px 24px -6px rgb(75 68 94 / 0.15);
+    position: relative;
+    user-select: none;
+  }
+  #modalHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  #modalHeader h3 {
+    font-weight: 700;
+    font-size: 1.2rem;
+  }
+  #modalCloseBtn {
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    line-height: 1;
+    font-weight: 800;
+    color: #448154;
+    cursor: pointer;
+    user-select: none;
+    padding: 0 0.25rem;
+  }
+  #modalCloseBtn:hover {
+    color: #10b981;
+  }
+
+  /* Transaction modal tabs */
+  #modalTabs {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  #modalTabs button {
+    flex: 1;
+    padding: 0.6rem;
+    border-radius: 0.9rem;
+    border: 1.5px solid #e7f4eb;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    background: #f7faf9;
+    color: #667085;
+    transition: all 0.25s;
+  }
+  #modalTabs button.active {
+    background: white;
+    border-color: #10b981;
+    color: #134e41;
+  }
+
+  /* Modal form inputs and labels re-use */
+  #modalContent label {
+    font-weight: 600;
+    color: #141828;
+    font-size: 0.95rem;
+    display: block;
+    margin-top: 0.9rem;
+    margin-bottom: 0.4rem;
+  }
+  #modalContent input[type=number],
+  #modalContent select,
+  #modalContent input[type=date],
+  #modalContent input[type=text] {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    border-radius: 1rem;
+    border: 1.5px solid #e7f4eb;
+    font-weight: 700;
+    color: #667085;
+    font-size: 1rem;
+    box-sizing: border-box;
+  }
+  #modalContent input[type=number]:focus,
+  #modalContent select:focus,
+  #modalContent input[type=date]:focus,
+  #modalContent input[type=text]:focus {
+    border-color: #10b981;
+    background: white;
+    color: #141828;
+  }
+  #modalContent input[type=file] {
+    background: transparent;
+    margin-top: 0.25rem;
+    cursor: pointer;
+  }
+  #modalContent .file-input-label {
+    border: 1.5px dashed #10b981;
+    color: #10b981;
+    border-radius: 1rem;
+    padding: 0.9rem 1rem;
+    margin-top: 0.3rem;
+    font-weight: 600;
+    text-align: center;
+    user-select: none;
+    cursor: pointer;
+    transition: background-color 0.25s, color 0.25s;
+  }
+  #modalContent .file-input-label:hover {
+    background: #d1fae5;
+    color: #059669;
+  }
+  #modalActions {
+    margin-top: 2rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  #modalActions button {
+    flex-grow: 1;
+    border-radius: 1rem;
+    padding: 0.9rem 0;
+    font-weight: 700;
+    font-size: 1.05rem;
+    user-select: none;
+    transition: background-color 0.2s;
+  }
+  #modalCancelBtn {
+    background: transparent;
+    border: 1.5px solid #e4e7eb;
+    color: #6b7280;
+  }
+  #modalCancelBtn:hover {
+    background: #f3f4f6;
+  }
+  #modalAddBtn {
+    background: #10b981;
+    border: none;
+    color: white;
+  }
+  #modalAddBtn:hover:not(:disabled) {
+    background: #059669;
+  }
+  #modalAddBtn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Analytics Page Cards & Charts */
+  .analytics-cards {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    user-select: none;
+  }
+  .analytics-cards .analytics-card {
+    padding: 1.35rem 1.6rem;
+    border-radius: 12px;
+  }
+  .analytics-card {
+    background: #f0fdfa;
+    border-radius: 1.25rem;
+    padding: 1.2rem 1.6rem;
+    width: 100%;
+    box-shadow: 0 2px 5px rgb(48 160 125 / 0.1);
+  }
+  .analytics-card.red {
+    background: #fef2f2;
+    box-shadow: 0 2px 5px rgb(239 68 68 / 0.1);
+  }
+  .analytics-card .value {
+    font-weight: 900;
+    font-size: 1.5rem;
+    margin-top: 0.3rem;
+    letter-spacing: -0.03em;
+  }
+  .analytics-card .label {
+    font-weight: 600;
+    color: #10b981;
+    opacity: 0.8;
+  }
+  .analytics-card.red .label {
+    color: #ef4444;
+  }
+
+  /* Charts section */
+  .charts-row {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .chart-box {
+    background: white;
+    border-radius: 1.25rem;
+    box-shadow: 0 2px 8px rgb(25 31 38 / 0.04);
+    padding: 1rem 1rem 2rem;
+    flex: 1 1 380px;
+    max-width: 380px;
+    user-select: none;
+  }
+  .chart-box h3 {
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: #111827;
+  }
+
+  /* Summary Section */
+  .analytics-summary {
+    display: flex;
+    gap: 3rem;
+    justify-content: center;
+    user-select: none;
+  }
+  .analytics-summary {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 1rem 1.6rem;
+    box-shadow: 0 2px 8px rgba(25,31,38,0.04);
+    justify-content: space-between;
+    max-width: 860px;
+    margin: 0 auto 2rem auto;
+  }
+  .analytics-summary div {
+    text-align: center;
+  }
+  .analytics-summary strong {
+    display: block;
+    font-weight: 800;
+    font-size: 1.3rem;
+  }
+  .analytics-summary span {
+    font-weight: 600;
+    color: #64748b;
+  }
+  .analytics-summary .green {
+    color: #10b981;
+  }
+
+  /* Settings Page */
+  .settings-section {
+    background: white;
+    padding: 1.8rem 2.5rem;
+    border-radius: 1.25rem;
+    box-shadow: 0 2px 8px rgb(25 31 38 / 0.04);
+    max-width: 760px;
+    margin-bottom: 2.5rem;
+    user-select: none;
+  }
+  .settings-section h2 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    font-weight: 700;
+  }
+  .settings-section label {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+  }
+  .settings-section input[type=checkbox] {
+    width: 1.1rem;
+    height: 1.1rem;
+    cursor: pointer;
+  }
+  .settings-section input[type=text],
+  .settings-section input[type=email],
+  .settings-section select {
+    width: 100%;
+    font-weight: 700;
+    padding: 0.9rem 1rem;
+    border-radius: 1rem;
+    border: 1.5px solid #e7f4eb;
+    background: #f7faf9;
+    color: #667085;
+    font-size: 1rem;
+    margin-top: 0.6rem;
+    margin-bottom: 1.5rem;
+  }
+  .settings-section input[type=text]:focus,
+  .settings-section input[type=email]:focus,
+  .settings-section select:focus {
+    border-color: #10b981;
+    background: white;
+    color: #141828;
+  }
+  .btn-settings {
+    padding: 0.9rem 1.5rem;
+    font-weight: 700;
+    border-radius: 1rem;
+    cursor: pointer;
+    transition: background-color 0.25s;
+    user-select: none;
+    border: 1.5px solid #e7f4eb;
+    background: transparent;
+    color: #455a64;
+    margin-bottom: 0.8rem;
+  }
+  .btn-settings:hover {
+    background: #f7faf9;
+  }
+  .btn-settings.primary {
+    border-color: #10b981;
+    background: #10b981;
+    color: white;
+  }
+  .btn-danger-zone {
+    background: #fecaca;
+    padding: 1rem;
+    border-radius: 1rem;
+    color: #991b1b;
+    user-select: none;
+    border: 1.5px solid #fecaca;
+    font-weight: 700;
+  }
+  .btn-danger-zone:hover {
+    background: #f87171;
+    border-color: #b91c1c;
+    color: white;
+  }
+  .danger-zone-text {
+    font-size: 0.8rem;
+    margin: 0.5rem 0 1rem 0;
+  }
+
+  /* Confirmation Modal */
+  #confirmOverlay {
+    display: none;
+    position: fixed;
+    z-index: 1100;
+    inset: 0;
+    background: rgb(0 0 0 / 0.25);
+    backdrop-filter: blur(4px);
+    user-select: none;
+  }
+  #confirmOverlay.active {
+    display: block;
+  }
+  #confirmBox {
+    max-width: 400px;
+    margin: 20vh auto;
+    background: #fff;
+    border-radius: 1.25rem;
+    padding: 1.6rem 2rem 2rem;
+    box-shadow: 0 10px 24px -6px rgb(75 68 94 / 0.15);
+    font-size: 1rem;
+  }
+  #confirmBox h4 {
+    font-weight: 700;
+    margin-bottom: 1rem;
+    font-size: 1.25rem;
+  }
+  #confirmBox p {
+    margin-top: 0;
+    margin-bottom: 1.8rem;
+    color: #536277;
+  }
+  #confirmActions {
+    display: flex;
+    gap: 1rem;
+  }
+  #confirmActions button {
+    flex: 1;
+    border-radius: 1rem;
+    padding: 0.85rem 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1.5px solid #ececec;
+    background: #fff;
+    transition: all 0.25s ease;
+    user-select: none;
+  }
+  #confirmCancelBtn {
+    color: #536277;
+  }
+  #confirmCancelBtn:hover {
+    background: #f3f4f6;
+  }
+  #confirmSignOutBtn {
+    background: #ef4444;
+    border: none;
+    color: #fff;
+  }
+  #confirmSignOutBtn:hover {
+    background: #b91c1c;
+  }
+
+  /* Tooltip/Popover styles */
+  .chart-tooltip {
+    position: absolute;
+    background: #0f1724;
+    color: #ffffff;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    pointer-events: none;
+    z-index: 1000;
+    max-width: 250px;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.2);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .chart-tooltip.visible {
+    opacity: 1;
+  }
+  .chart-tooltip::before {
+    content: '';
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: inherit;
+    border-radius: 50%;
+    top: -3px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  /* Responsive */
+  @media (max-width: 940px) {
+    body {
+      flex-direction: column;
+    }
+    #sidebar {
+      width: 100%;
+      border-right: none;
+      border-bottom: 1px solid #e7f4eb;
+      flex-direction: row;
+      padding: 0.65rem 1rem;
+      overflow-x: auto;
+    }
+    #sidebar nav {
+      flex-direction: row;
+      gap: 0.5rem;
+      align-items: center;
+      overflow-x: auto;
+    }
+    #sidebar nav a {
+      flex: none;
+      padding: 0.55rem 0.9rem;
+      font-size: 0.95rem;
+      white-space: nowrap;
+    }
+    #mainContent {
+      padding: 1.5rem 1rem 3rem 1rem;
+      overflow-y: visible;
+      max-height: 80vh;
+    }
+    /* hide marketing panel on small screens */
+    #marketing { display: none; }
+    /* center login card on small screens */
+    #loginRegister { right: 50%; left: auto; transform: translateX(50%) translateY(-50%); }
+    
+    /* Dashboard cards responsive */
+    .dashboard-cards {
+      grid-template-columns: 1fr;
+      gap: 1.2rem;
+    }
+    
+    /* Charts row responsive */
+    .charts-row {
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .chart-box {
+      max-width: 100%;
+      flex: 1 1 100%;
+    }
+    
+    /* Categories grid responsive */
+    .categories-row {
+      grid-template-columns: 1fr;
+    }
+    
+    /* Analytics cards responsive */
+    .analytics-cards {
+      flex-direction: column;
+    }
+    .analytics-card {
+      width: 100%;
+    }
+    
+    /* Settings section responsive */
+    .settings-section {
+      max-width: 100%;
+      padding: 1.5rem 1.5rem;
+    }
+    
+    /* Filters bar responsive */
+    .filters-bar {
+      flex-direction: column;
+    }
+    .filter-search input {
+      width: 100%;
+    }
+    .filter-category select {
+      width: 100%;
+    }
+    
+    /* Analytics summary responsive */
+    .analytics-summary {
+      flex-direction: column;
+      gap: 1.5rem;
+      padding: 1.2rem;
+    }
+  }
+  
+  /* Tablet breakpoint (768px and below) */
+  @media (max-width: 768px) {
+    body {
+      font-size: 14px;
+    }
+    
+    #mainContent {
+      padding: 1rem 0.75rem 2rem 0.75rem;
+    }
+    
+    h1 {
+      font-size: 1.5rem;
+    }
+    
+    .card {
+      padding: 1.2rem 1.5rem;
+    }
+    
+    .card h2 {
+      font-size: 1.4rem;
+    }
+    
+    .transaction-item {
+      padding: 1rem 0.5rem;
+    }
+    
+    .transaction-icon {
+      width: 36px;
+      height: 36px;
+      font-size: 16px;
+    }
+    
+    .transaction-texts {
+      font-size: 0.9rem;
+    }
+    
+    .transaction-amount {
+      font-size: 0.95rem;
+    }
+    
+    .filters-bar {
+      padding: 0.8rem 1rem;
+      gap: 0.8rem;
+    }
+    
+    .filter-search input,
+    .filter-category select {
+      font-size: 0.95rem;
+      padding: 0.75rem 0.8rem;
+    }
+    
+    .btn-add-trans {
+      padding: 0.8rem 1.2rem;
+      font-size: 0.95rem;
+    }
+    
+    .chart-box {
+      padding: 0.8rem 0.8rem 1.5rem;
+    }
+    
+    .chart-box h3 {
+      font-size: 1rem;
+      margin-bottom: 0.8rem;
+    }
+    
+    #lineChart {
+      width: 100% !important;
+      height: 250px !important;
+    }
+    
+    #barChart {
+      width: 100% !important;
+      height: 250px !important;
+    }
+    
+    #pieChart {
+      width: 100% !important;
+      height: 250px !important;
+    }
+    
+    .category-item {
+      padding: 0.75rem 0.8rem;
+      font-size: 0.9rem;
+    }
+    
+    .category-actions button {
+      font-size: 14px;
+    }
+    
+    .analytics-card {
+      padding: 1rem 1.2rem;
+    }
+    
+    .analytics-card .value {
+      font-size: 1.3rem;
+    }
+    
+    .analytics-card .label {
+      font-size: 0.85rem;
+    }
+    
+    #modalContent {
+      max-width: 90%;
+      padding: 1.5rem;
+      margin: 2rem auto;
+    }
+    
+    #modalHeader h3 {
+      font-size: 1rem;
+    }
+    
+    #modalContent label {
+      font-size: 0.9rem;
+      margin-top: 0.7rem;
+    }
+    
+    #modalContent input,
+    #modalContent select {
+      font-size: 0.95rem;
+      padding: 0.7rem 0.8rem;
+    }
+    
+    #loginRegister {
+      width: 90%;
+      padding: 1.8rem 1.5rem;
+    }
+    
+    #loginRegister h1 {
+      font-size: 1.5rem;
+    }
+    
+    .tab {
+      font-size: 0.9rem;
+      padding: 0.5rem 0.7rem;
+    }
+    
+    form input, form select {
+      padding: 0.8rem 2.8rem 0.8rem 3rem;
+      font-size: 0.95rem;
+    }
+    
+    .btn-primary {
+      font-size: 1rem;
+      padding: 0.9rem 0;
+    }
+  }
+  
+  /* Mobile breakpoint (480px and below) */
+  @media (max-width: 480px) {
+    body {
+      font-size: 13px;
+    }
+    
+    #sidebar {
+      padding: 0.5rem 0.75rem;
+    }
+    
+    #sidebar .logo {
+      font-size: 1.1rem;
+    }
+    
+    #sidebar .tagline {
+      font-size: 0.65rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    #sidebar nav {
+      gap: 0.3rem;
+    }
+    
+    #sidebar nav a {
+      padding: 0.4rem 0.6rem;
+      font-size: 0.8rem;
+    }
+    
+    #sidebar nav a svg {
+      width: 14px;
+      height: 14px;
+      margin-right: 0.3rem;
+    }
+    
+    #sidebar #signoutBtn {
+      padding: 0.4rem;
+      font-size: 0.85rem;
+      margin-top: 1rem;
+    }
+    
+    #mainContent {
+      padding: 0.75rem 0.5rem 1.5rem 0.5rem;
+    }
+    
+    h1 {
+      font-size: 1.2rem;
+      margin-bottom: 0.2rem;
+    }
+    
+    p.subtitle {
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+    
+    .card {
+      padding: 1rem 1.2rem;
+    }
+    
+    .card h2 {
+      font-size: 1.2rem;
+    }
+    
+    .card p {
+      font-size: 0.8rem;
+    }
+    
+    .card .icon {
+      font-size: 12px;
+      padding: 4px 6px;
+    }
+    
+    .transaction-item {
+      padding: 0.8rem 0.4rem;
+      gap: 0.5rem;
+    }
+    
+    .transaction-icon {
+      width: 32px;
+      height: 32px;
+      font-size: 14px;
+      padding: 4px;
+    }
+    
+    .transaction-texts {
+      font-size: 0.8rem;
+      gap: 0.05rem;
+    }
+    
+    .transaction-amount {
+      font-size: 0.85rem;
+    }
+    
+    .transaction-date {
+      font-size: 0.75rem;
+    }
+    
+    .filters-bar {
+      padding: 0.75rem 0.75rem;
+      gap: 0.6rem;
+      flex-direction: column;
+    }
+    
+    .filter-search input,
+    .filter-category select {
+      font-size: 0.9rem;
+      padding: 0.7rem 0.7rem;
+      width: 100%;
+    }
+    
+    .btn-add-trans {
+      width: 100%;
+      padding: 0.7rem;
+      font-size: 0.9rem;
+    }
+    
+    .chart-box {
+      padding: 0.6rem 0.6rem 1.2rem;
+      max-width: 100%;
+    }
+    
+    .chart-box h3 {
+      font-size: 0.95rem;
+      margin-bottom: 0.6rem;
+    }
+    
+    #lineChart {
+      width: 100% !important;
+      height: 200px !important;
+    }
+    
+    #barChart {
+      width: 100% !important;
+      height: 200px !important;
+    }
+    
+    #pieChart {
+      width: 100% !important;
+      height: 200px !important;
+    }
+    
+    .category-item {
+      padding: 0.6rem 0.7rem;
+      font-size: 0.85rem;
+    }
+    
+    .category-left {
+      gap: 0.7rem;
+    }
+    
+    .category-dot {
+      width: 10px;
+      height: 10px;
+    }
+    
+    .category-actions button {
+      font-size: 12px;
+    }
+    
+    .categories-row {
+      gap: 1rem;
+    }
+    
+    .analytics-card {
+      padding: 0.9rem 1rem;
+    }
+    
+    .analytics-card .value {
+      font-size: 1.1rem;
+      margin-top: 0.2rem;
+    }
+    
+    .analytics-card .label {
+      font-size: 0.8rem;
+    }
+    
+    .analytics-summary {
+      flex-direction: column;
+      gap: 1rem;
+      padding: 1rem;
+    }
+    
+    .analytics-summary strong {
+      font-size: 1.1rem;
+    }
+    
+    .analytics-summary span {
+      font-size: 0.8rem;
+    }
+    
+    .settings-section {
+      padding: 1.2rem 1rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .settings-section h2 {
+      font-size: 1rem;
+      margin-bottom: 0.8rem;
+    }
+    
+    .settings-section label {
+      font-size: 0.9rem;
+    }
+    
+    .settings-section input,
+    .settings-section select {
+      font-size: 0.9rem;
+      padding: 0.7rem 0.8rem;
+      margin-top: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    
+    .btn-settings {
+      padding: 0.75rem 1.2rem;
+      font-size: 0.9rem;
+      margin-bottom: 0.6rem;
+    }
+    
+    #loginRegister {
+      width: 95%;
+      padding: 1.5rem 1.2rem;
+    }
+    
+    #loginRegister h1 {
+      font-size: 1.3rem;
+    }
+    
+    #loginRegister .logo-container svg {
+      width: 40px;
+      height: 40px;
+    }
+    
+    #loginRegister .tabs {
+      margin: 1rem 0 1.5rem;
+      gap: 0.4rem;
+    }
+    
+    .tab {
+      font-size: 0.85rem;
+      padding: 0.5rem 0.6rem;
+    }
+    
+    form input, form select {
+      padding: 0.75rem 2.6rem 0.75rem 2.8rem;
+      font-size: 0.9rem;
+      margin-bottom: 0.8rem;
+    }
+    
+    form input::placeholder {
+      font-size: 0.85rem;
+    }
+    
+    form .input-icon svg {
+      width: 16px;
+      height: 16px;
+      left: 0.8rem;
+    }
+    
+    .btn-primary {
+      font-size: 0.95rem;
+      padding: 0.8rem 0;
+    }
+    
+    .btn-google {
+      font-size: 0.9rem;
+      padding: 0.8rem 0;
+      gap: 0.4rem;
+    }
+    
+    .btn-google svg {
+      width: 16px;
+      height: 16px;
+    }
+    
+    .continue-with {
+      font-size: 0.8rem;
+      margin: 1.2rem 0 1rem;
+    }
+    
+    #modalContent {
+      max-width: 95%;
+      padding: 1.2rem 1rem;
+      margin: 1rem auto;
+    }
+    
+    #modalHeader h3 {
+      font-size: 0.95rem;
+    }
+    
+    #modalCloseBtn {
+      font-size: 1.2rem;
+    }
+    
+    #modalTabs button {
+      font-size: 0.9rem;
+      padding: 0.5rem;
+    }
+    
+    #modalContent label {
+      font-size: 0.85rem;
+      margin-top: 0.6rem;
+      margin-bottom: 0.3rem;
+    }
+    
+    #modalContent input,
+    #modalContent select {
+      font-size: 0.9rem;
+      padding: 0.65rem 0.8rem;
+    }
+    
+    #modalActions {
+      margin-top: 1.5rem;
+      gap: 0.75rem;
+    }
+    
+    #modalActions button {
+      font-size: 0.95rem;
+      padding: 0.8rem 0;
+    }
+    
+    #confirmBox {
+      max-width: 90%;
+      margin: 10vh auto;
+      padding: 1.2rem 1rem;
+    }
+    
+    #confirmBox h4 {
+      font-size: 1rem;
+      margin-bottom: 0.8rem;
+    }
+    
+    #confirmBox p {
+      font-size: 0.9rem;
+      margin-bottom: 1.2rem;
+    }
+    
+    #confirmActions button {
+      font-size: 0.9rem;
+      padding: 0.7rem;
+    }
+    
+    .page-section {
+      max-width: 100%;
+    }
+  }
+  
+  /* Extra small devices (320px and below) */
+  @media (max-width: 320px) {
+    h1 {
+      font-size: 1rem;
+    }
+    
+    #sidebar nav a {
+      font-size: 0.75rem;
+      padding: 0.35rem 0.5rem;
+    }
+    
+    #sidebar nav a svg {
+      width: 12px;
+      height: 12px;
+      margin-right: 0.2rem;
+    }
+    
+    .card h2 {
+      font-size: 1rem;
+    }
+    
+    #loginRegister {
+      width: 98%;
+    }
+    
+    form input, form select {
+      padding: 0.65rem 2.4rem 0.65rem 2.6rem;
+    }
+  }
+
+  /* Categories Page styles */
+  .categories-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 1.25rem;
+  }
+  .category-panel {
+    background: white;
+    border-radius: 12px;
+    padding: 1.2rem;
+    box-shadow: 0 2px 8px rgba(25,31,38,0.04);
+  }
+  .category-panel h3 {
+    margin: 0 0 1rem 0;
+    color: #10b981;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .category-list { padding: 0; margin: 0; list-style: none; display: grid; gap: 0.8rem; }
+  .category-item {
+    background: #f8fafb;
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .category-left { display:flex; align-items:center; gap: 1rem; }
+  .category-dot { width: 12px; height:12px; border-radius:50%; display:inline-block; }
+  .category-badge { background: #ecf9f1; color:#10b981; padding: 0.25rem 0.6rem; border-radius: 999px; font-size:0.78rem; font-weight:700; }
+  .category-actions { display:flex; gap:0.6rem; color:#0f1724; }
+  .category-actions button { background:transparent; border:none; cursor:pointer; font-size:16px; }
+  
+  /* Hamburger Menu Styles */
+  #hamburgerBtn {
+    display: none;
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    color: #141828;
+    cursor: pointer;
+    padding: 0.5rem;
+    user-select: none;
+    flex-shrink: 0;
+  }
+  
+  #hamburgerBtn:hover {
+    background: #f0fdf7;
+    border-radius: 0.5rem;
+  }
+  
+  #sidebarOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgb(0 0 0 / 0.3);
+    backdrop-filter: blur(2px);
+    z-index: 499;
+  }
+  
+  #sidebarOverlay.active {
+    display: block;
+  }
+  
+  /* Mobile sidebar styles */
+  @media (max-width: 940px) {
+    #hamburgerBtn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    #sidebar {
+      position: fixed;
+      left: -100%;
+      top: 0;
+      height: 100vh;
+      width: 240px;
+      padding: 1rem;
+      border-right: 1px solid #e7f4eb;
+      border-bottom: none;
+      flex-direction: column;
+      z-index: 500;
+      transition: left 0.3s ease-out;
+      background: #fff;
+      overflow-y: auto;
+      box-shadow: 2px 0 8px rgba(0,0,0,0.1);
+    }
+    
+    #sidebar.active {
+      left: 0;
+    }
+    
+    #sidebar .logo {
+      font-size: 1.2rem;
+      margin-bottom: 0.2rem;
+    }
+    
+    #sidebar .tagline {
+      font-size: 0.7rem;
+      margin-bottom: 2rem;
+    }
+    
+    #sidebar nav {
+      flex-direction: column;
+      gap: 1rem;
+      overflow-x: visible;
+    }
+    
+    #sidebar nav a {
+      flex: 1;
+      padding: 0.8rem 1rem;
+      font-size: 1rem;
+      white-space: normal;
+    }
+  }
+</style>
+  <!-- Firebase SDK (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+<div id="app" aria-live="polite" aria-atomic="true">
+
+  <!-- Hamburger Menu Button & Overlay -->
+  <button id="hamburgerBtn" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+  <div id="sidebarOverlay"></div>
+
+  <!-- Left sidebar -->
+  <aside id="sidebar" role="navigation" aria-label="Main Menu">
+    <div class="logo" tabindex="0">Finance</div>
+    <div class="tagline" tabindex="0">Personal Tracker</div>
+    <nav>
+      <a href="#" data-page="dashboard" class="nav-link active" tabindex="0" aria-current="page" aria-label="Dashboard">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2"/></svg>Dashboard
+      </a>
+      <a href="#" data-page="transactions" class="nav-link" tabindex="0" aria-label="Transactions">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12c0-2.21 1.79-4 4-4h8L8 4l2-2 8 8-8 8-2-2 7-4H7c-2.21 0-4-1.79-4-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Transactions
+      </a>
+      <a href="#" data-page="categories" class="nav-link" tabindex="0" aria-label="Categories">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h3v3H6V3zm5 0h3v3h-3V3zm5 0h3v3h-3V3zM6 8h3v3H6V8zm5 0h3v3h-3V8zm5 0h3v3h-3V8zM6 13h3v3H6v-3zm5 0h3v3h-3v-3zm5 0h3v3h-3v-3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Categories
+      </a>
+      <a href="#" data-page="analytics" class="nav-link" tabindex="0" aria-label="Analytics">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="9" width="3" height="11" fill="none" stroke="currentColor" stroke-width="2"/><rect x="10.5" y="6" width="3" height="14" fill="none" stroke="currentColor" stroke-width="2"/><rect x="17" y="3" width="3" height="17" fill="none" stroke="currentColor" stroke-width="2"/></svg>Analytics
+      </a>
+      <a href="#" data-page="settings" class="nav-link" tabindex="0" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v3m0 16v3M4.22 4.22l2.12 2.12m5.32 10.9l2.12 2.12M1 12h3m16 0h3m-3.78-7.78l-2.12 2.12m-10.9 5.32l-2.12 2.12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Settings
+      </a>
+    </nav>
+    <button id="signoutBtn" aria-label="Sign Out">Sign Out</button>
+  </aside>
+
+  <!-- Main content -->
+  <main id="mainContent" tabindex="0" aria-live="polite" aria-relevant="additions removals" aria-atomic="true">
+
+    <!-- Pages loaded dynamically here -->
+  </main>
+
+</div>
+
+<!-- Modal Overlay -->
+<div id="modalOverlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modalTitle">
+  <div id="modalContent" tabindex="0">
+    <header id="modalHeader">
+      <h3 id="modalTitle">Add Transaction</h3>
+      <button id="modalCloseBtn" aria-label="Close modal">&times;</button>
+    </header>
+    <div id="modalTabs">
+      <button type="button" data-type="expense" class="active" aria-pressed="true">Expense</button>
+      <button type="button" data-type="income" aria-pressed="false">Income</button>
+    </div>
+    <form id="transactionForm" novalidate>
+      <label for="amountInput">Amount *</label>
+      <input id="amountInput" type="number" min="0" step="0.01" placeholder="$ 0.00" required aria-required="true" aria-label="Amount" name="amount" autocomplete="off" />
+      <label for="categorySelect">Category *</label>
+      <select id="categorySelect" name="category" required aria-required="true" aria-label="Category">
+        <option value="Salary" selected>Salary</option>
+        <option value="Food">Food</option>
+        <option value="Entertainment">Entertainment</option>
+        <option value="Transportation">Transportation</option>
+        <option value="Freelance">Freelance</option>
+      </select>
+      <label for="dateInput">Date *</label>
+      <input id="dateInput" type="date" name="date" required aria-required="true" aria-label="Date" />
+      <label for="descriptionInput">Description *</label>
+      <input id="descriptionInput" type="text" name="description" placeholder="e.g., Grocery shopping, Monthly rent..." required aria-required="true" aria-label="Description" autocomplete="off" />
+      <label for="receiptUpload">Receipt (Optional)</label>
+      <label for="receiptUpload" class="file-input-label" role="button" tabindex="0" aria-label="Upload receipt image">
+        Click to upload receipt image
+      </label>
+      <input id="receiptUpload" type="file" name="receipt" accept="image/*" style="display:none;" aria-hidden="true" />
+      <div id="modalActions">
+        <button type="button" id="modalCancelBtn">Cancel</button>
+        <button type="submit" id="modalAddBtn" disabled>Add Transaction</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div id="confirmOverlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="confirmTitle">
+  <div id="confirmBox" tabindex="0">
+    <h4 id="confirmTitle">Sign Out?</h4>
+    <p>Are you sure you want to sign out? You'll need to sign in again to access your account.</p>
+    <div id="confirmActions">
+      <button id="confirmCancelBtn">Cancel</button>
+      <button id="confirmSignOutBtn">Sign Out</button>
+    </div>
+  </div>
+</div>
+
+<!-- Marketing (left) + Login/Register Container -->
+<div id="marketing" aria-hidden="true">
+  <div class="marketing-icon">📈</div>
+  <h1>Manage Your Money</h1>
+  <p class="lead">Track expenses, visualize spending patterns, and take control of your finances with our intuitive personal finance tracker.</p>
+  <ul class="features">
+    <li>Real-time expense tracking</li>
+    <li>Smart analytics & insights</li>
+    <li>Export & backup your data</li>
+  </ul>
+</div>
+
+<!-- Login/Register Container -->
+<div id="loginRegister" aria-live="polite" aria-atomic="true" aria-relevant="additions removals">
+  <div class="logo-container" aria-hidden="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12l5 5 9-14" fill="none" stroke="#10b981" stroke-width="3" stroke-linejoin="round"/></svg>
+  </div>
+  <h1>Finance</h1>
+  <div class="tabs" role="tablist" aria-label="Sign In / Create Account Tabs">
+    <button type="button" class="tab" id="tab-signin" role="tab" aria-selected="true">Sign In</button>
+    <button type="button" class="tab" id="tab-create" role="tab" aria-selected="false">Create Account</button>
+  </div>
+
+  <!-- Sign In Form -->
+  <form id="formSignIn" aria-labelledby="tab-signin" novalidate>
+    <div class="input-icon">
+      <label for="signinEmail">Email</label>
+      <input id="signinEmail" type="email" placeholder="you@example.com" required aria-required="true" autocomplete="email" />
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="position:absolute; top:37px; left:12px; width:18px; height:18px; fill:#94a3b8;"><path d="M16 12L8 18V6l8 6z"/></svg>
+    </div>
+    <div class="input-icon">
+      <label for="signinPassword">Password</label>
+      <input id="signinPassword" type="password" placeholder="●●●●●●●●" required aria-required="true" autocomplete="current-password" />
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="position:absolute; top:37px; left:12px; width:18px; height:18px; fill:#94a3b8;"><path d="M12 17c-2.21 0-4-1.79-4-4 0-.92.39-1.75 1.02-2.33L9 4h6v3h-3v2h2.17c.5-.67 1.23-1.12 2.08-1.12 1.38 0 2.5 1.12 2.5 2.5v.5c0 1.38-1.12 2.5-2.5 2.5-.31 0-.6-.08-.86-.22L12 17z" fill="none"/></svg>
+    </div>
+    <button id="btnSignIn" type="submit" class="btn-primary" disabled>Sign In</button>
+    <div class="continue-with">
+      <hr /><span>Or continue with</span><hr />
+    </div>
+    <button type="button" class="btn-google" aria-label="Continue with Google">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="#4285F4" d="M21.35 11.1H12v2.8h5.35c-.23 1.37-1.09 2.53-2.34 3.18v2.64h3.79C19.92 17.05 21.5 14.27 21.35 11.1z"/><path fill="#34A853" d="M12 21c2.7 0 4.97-.9 6.6-2.43l-3.8-2.64c-1.03.7-2.38 1.1-3.69 1.09-2.83 0-5.24-1.9-6.1-4.56H1.97v2.86A9.003 9.003 0 0012 21z"/><path fill="#FBBC04" d="M5.9 13.41a5.005 5.005 0 010-3.29v-2.86h-3.9a9.04 9.04 0 000 9.01l3.9-2.86z"/><path fill="#EA4335" d="M12 6.25c1.45 0 2.74.5 3.76 1.34l2.81-2.81C16.97 3.5 14.7 2.5 12 2.5A9.01 9.01 0 003.96 7.5l3.91 2.86c.85-2.66 3.26-4.11 6.13-4.11z"/></svg>
+      Google
+    </button>
+  </form>
+
+  <!-- Create Account Form -->
+  <form id="formCreate" aria-labelledby="tab-create" novalidate style="display:none;">
+    <div class="input-icon">
+      <label for="createFullName">Full Name</label>
+      <input id="createFullName" type="text" placeholder="John Doe" autocomplete="name" />
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="position:absolute; top:37px; left:12px; width:18px; height:18px; fill:#94a3b8;"><circle cx="12" cy="7" r="4"/><path d="M2 21c0-3.87 7.59-6 10-6s10 2.13 10 6v1H2v-1z"/></svg>
+    </div>
+    <div class="input-icon">
+      <label for="createEmail">Email</label>
+      <input id="createEmail" type="email" placeholder="you@example.com" autocomplete="email" />
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="position:absolute; top:37px; left:12px; width:18px; height:18px; fill:#94a3b8;"><path d="M16 12L8 18V6l8 6z"/></svg>
+    </div>
+    <div class="input-icon">
+      <label for="createPassword">Password</label>
+      <input id="createPassword" type="password" placeholder="●●●●●●●●" autocomplete="new-password" />
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="position:absolute; top:37px; left:12px; width:18px; height:18px; fill:#94a3b8;"><path d="M12 17c-2.21 0-4-1.79-4-4 0-.92.39-1.75 1.02-2.33L9 4h6v3h-3v2h2.17c.5-.67 1.23-1.12 2.08-1.12 1.38 0 2.5 1.12 2.5 2.5v.5c0 1.38-1.12 2.5-2.5 2.5-.31 0-.6-.08-.86-.22L12 17z" fill="none"/></svg>
+    </div>
+    <p class="password-note">Password must be at least 8 characters long</p>
+    <button id="btnCreateAccount" type="submit" class="btn-primary" disabled>Create Account</button>
+    <p style="font-size:0.85rem; color:#667085; margin-top: 1.25rem;">
+      By signing up, you agree to our Terms of Service and Privacy Policy
+    </p>
+  </form>
+</div>
+
+<script>
+  // Initialize Firebase using provided config
+  const firebaseConfig = {
+    apiKey: "AIzaSyAtLLLTxcuRixI5Q--t0LrDiSRlQVJNvUk",
+    authDomain: "tracking-my-finance.firebaseapp.com",
+    projectId: "tracking-my-finance",
+    storageBucket: "tracking-my-finance.firebasestorage.app",
+    messagingSenderId: "224140613446",
+    appId: "1:224140613446:web:083f5af883db03a0693747"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  (function(){
+    const app = document.getElementById('app');
+    const mainContent = document.getElementById('mainContent');
+    const sidebar = document.getElementById('sidebar');
+    const navLinks = sidebar.querySelectorAll('.nav-link');
+    const signoutBtn = document.getElementById('signoutBtn');
+
+    const loginRegister = document.getElementById('loginRegister');
+    const marketing = document.getElementById('marketing');
+    const tabSignin = document.getElementById('tab-signin');
+    const tabCreate = document.getElementById('tab-create');
+    const formSignIn = document.getElementById('formSignIn');
+    const formCreate = document.getElementById('formCreate');
+
+    // Input fields buttons Sign In form
+    const signinEmail = document.getElementById('signinEmail');
+    const signinPassword = document.getElementById('signinPassword');
+    const btnSignIn = document.getElementById('btnSignIn');
+
+    // Input fields buttons Create Account form
+    const createFullName = document.getElementById('createFullName');
+    const createEmail = document.getElementById('createEmail');
+    const createPassword = document.getElementById('createPassword');
+    const btnCreateAccount = document.getElementById('btnCreateAccount');
+
+    // Modal elements for add transaction
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalContent = document.getElementById('modalContent');
+    const modalCloseBtn = document.getElementById('modalCloseBtn');
+    const modalTabs = document.getElementById('modalTabs');
+    const modalTabButtons = Array.from(modalTabs.children);
+    const transactionForm = document.getElementById('transactionForm');
+    const modalCancelBtn = document.getElementById('modalCancelBtn');
+    const modalAddBtn = document.getElementById('modalAddBtn');
+    const amountInput = document.getElementById('amountInput');
+    const categorySelect = document.getElementById('categorySelect');
+    const dateInput = document.getElementById('dateInput');
+    const descriptionInput = document.getElementById('descriptionInput');
+    const receiptUpload = document.getElementById('receiptUpload');
+    const fileInputLabel = modalContent.querySelector('.file-input-label');
+
+    // Confirmation modal sign out
+    const confirmOverlay = document.getElementById('confirmOverlay');
+    const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+    const confirmSignOutBtn = document.getElementById('confirmSignOutBtn');
+
+    // Store "logged in user" state and transactions
+    let isLoggedIn = false;
+    let currentUserName = 'Guest';
+    let transactions = [
+      {id: 1, title: "Monthly Salary", category: "Salary", amount: 5000, date: "2023-11-29", type: "income"},
+      {id: 2, title: "Coffee Shop", category: "Food", amount: -4.5, date: "2023-11-30", type: "expense"},
+      {id: 3, title: "Grocery Store", category: "Food", amount: -89.32, date: "2023-12-01", type: "expense"},
+      {id: 4, title: "Netflix Subscription", category: "Entertainment", amount: -15.99, date: "2023-12-01", type: "expense"},
+      {id: 5, title: "Freelance Project", category: "Freelance", amount: 1200, date: "2023-11-26", type: "income"},
+      {id: 6, title: "Gas Station", category: "Transportation", amount: -45, date: "2023-11-28", type: "expense"}
+    ];
+
+    // Categories persistence (stored as objects {name,type})
+    const CATEGORIES_KEY = 'fh_categories_v1';
+    function loadCategories(){
+      try{
+        const raw = localStorage.getItem(CATEGORIES_KEY);
+        if(!raw) throw new Error('no');
+        return JSON.parse(raw);
+      }catch(e){
+        // default categories
+        const defaults = [
+          {name: 'Salary', type: 'income'},
+          {name: 'Freelance', type: 'income'},
+          {name: 'Food', type: 'expense'},
+          {name: 'Entertainment', type: 'expense'},
+          {name: 'Transportation', type: 'expense'},
+          {name: 'Utilities', type: 'expense'}
+        ];
+        localStorage.setItem(CATEGORIES_KEY, JSON.stringify(defaults));
+        return defaults;
+      }
+    }
+    function saveCategories(arr){
+      localStorage.setItem(CATEGORIES_KEY, JSON.stringify(arr));
+    }
+    let categories = loadCategories();
+
+    // ===== Navigation and Page rendering handlers =====
+
+    // Pages templates return HTML strings and optionally set up listeners
+
+    function renderDashboardPage(){
+      const totalBalance = transactions.reduce((acc, tx) => acc + tx.amount, 0).toFixed(2);
+      const totalIncomeMonth = transactions.filter(tx => tx.type === 'income').reduce((acc, tx) => acc + tx.amount, 0).toFixed(2);
+      const totalExpenseMonth = transactions.filter(tx => tx.type === 'expense').reduce((acc, tx) => acc + (-tx.amount), 0).toFixed(2);
+
+      // Sort transactions descending by date
+      const recentTxns = transactions
+        .slice()
+        .sort((a,b) => new Date(b.date) - new Date(a.date))
+        .slice(0,5);
+
+      let html = `
+        <section class="page-section" aria-label="Dashboard Financial Overview">
+          <h1>Welcome back, ${currentUserName}!</h1>
+          <p class="subtitle">Here's your financial overview for this month</p>
+
+          <div class="dashboard-cards" role="list">
+            <div class="card" role="listitem" aria-label="Total Balance">
+              <p>Total Balance</p>
+              <h2>$${totalBalance}</h2>
+              <span class="icon" aria-hidden="true">💰</span>
+            </div>
+            <div class="card" role="listitem" aria-label="This Month Income">
+              <p>This Month Income</p>
+              <h2>$${totalIncomeMonth}</h2>
+              <span class="icon" aria-hidden="true">📈</span>
+            </div>
+            <div class="card" role="listitem" aria-label="This Month Expense">
+              <p>This Month Expense</p>
+              <h2>$${totalExpenseMonth}</h2>
+              <span class="icon" aria-hidden="true">📉</span>
+            </div>
+          </div>
+
+          <section id="lineChartSection">
+            <h3>Balance Trend</h3>
+            <canvas id="lineChart" width="860" height="300" aria-label="Line Chart showing balance trend over a month" role="img"></canvas>
+          </section>
+
+          <section id="recentTransactions" aria-label="Recent Transactions">
+            <h3>Recent Transactions</h3>
+            <button class="btn-add-trans" id="btnAddTrans">+ Add Transaction</button>
+            <ul style="list-style:none; padding:0;" aria-live="polite" aria-atomic="true">
+              ${recentTxns.map(tx => renderTransactionItem(tx)).join('')}
+            </ul>
+          </section>
+        </section>
+      `;
+      mainContent.innerHTML = html;
+
+      // Setup Add Transaction button event
+      const btnAddTrans = document.getElementById('btnAddTrans');
+      btnAddTrans.addEventListener('click', openAddTransactionModal);
+
+      // Draw line chart
+      drawLineChart();
+    }
+
+    // Render a single transaction html list item string
+    function renderTransactionItem(tx){
+      const icon = getTransactionIcon(tx.category, tx.type);
+      const amountClass = tx.type === 'income' ? 'income' : 'expense';
+      const sign = tx.type === 'income' ? '+' : '-';
+      const dateStr = new Date(tx.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      return `
+      <li class="transaction-item" tabindex="0">
+        <div class="left">
+          <span class="transaction-icon ${amountClass}" aria-hidden="true">${icon}</span>
+          <div class="transaction-texts">
+            <div>${tx.title}</div>
+            <small class="transaction-subtext">${tx.category}</small>
+          </div>
+        </div>
+        <div>
+          <div class="transaction-amount ${amountClass}" aria-label="Amount ${sign}$${Math.abs(tx.amount).toFixed(2)}">${sign}$${Math.abs(tx.amount).toFixed(2)}</div>
+          <small class="transaction-date">${dateStr}</small>
+        </div>
+      </li>`;
+    }
+
+    // Return SVG string icon for transaction category and type
+    function getTransactionIcon(category, type){
+      switch(category){
+        case 'Salary': return '💵';
+        case 'Food': return '🍴';
+        case 'Entertainment': return '🎬';
+        case 'Transportation': return '🚗';
+        case 'Freelance': return '📁';
+        default: return type==='income' ? '💰' : '💸';
+      }
+    }
+
+    function renderTransactionsPage(){
+      let html = `
+        <section class="page-section" aria-label="Transactions Page">
+          <h1>Transactions</h1>
+          <p class="subtitle">View and manage all your financial transactions</p>
+
+          <div class="filters-bar" role="region" aria-label="Search and filter transactions">
+            <div class="filter-search">
+              <input id="searchTransactions" type="search" placeholder="Search transactions..." aria-label="Search transactions" />
+            </div>
+            <div class="filter-category">
+              <select id="filterCategory" aria-label="Filter by category">
+                <option value="All Categories">All Categories</option>
+                <option value="Salary">Salary</option>
+                <option value="Food">Food</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Transportation">Transportation</option>
+                <option value="Freelance">Freelance</option>
+              </select>
+            </div>
+            <button class="btn-add-trans" id="btnAddTrans">+ Add Transaction</button>
+          </div>
+
+          <div id="transactionsList" role="list" aria-live="polite" aria-atomic="true" tabindex="0">
+            ${transactions.map(tx => renderTransactionItem(tx)).join('')}
+          </div>
+        </section>
+      `;
+      mainContent.innerHTML = html;
+
+      const btnAddTrans = document.getElementById('btnAddTrans');
+      btnAddTrans.addEventListener('click', openAddTransactionModal);
+
+      const searchInput = document.getElementById('searchTransactions');
+      const categorySelectElement = document.getElementById('filterCategory');
+      const transactionsList = document.getElementById('transactionsList');
+
+      // Filter and Search handler
+      function filterAndRender(){
+        const searchTerm = searchInput.value.trim().toLowerCase();
+        const selectedCategory = categorySelectElement.value;
+        const filtered = transactions.filter(tx => {
+          if(selectedCategory !== 'All Categories' && tx.category !== selectedCategory) return false;
+          if(!tx.title.toLowerCase().includes(searchTerm)) return false;
+          return true;
+        });
+        transactionsList.innerHTML = filtered.map(tx => renderTransactionItem(tx)).join('');
+      }
+
+      searchInput.addEventListener('input', filterAndRender);
+      categorySelectElement.addEventListener('change', filterAndRender);
+    }
+
+    // --- Analytics Page ---
+
+    function renderAnalyticsPage(){
+      const totalIncomeYTD = transactions.filter(tx=>tx.type==='income').reduce((acc,tx)=>acc+tx.amount,0);
+      const totalExpenseYTD = transactions.filter(tx=>tx.type==='expense').reduce((acc,tx)=>acc+(-tx.amount),0);
+      const spendingByCategory = {};
+      transactions.filter(tx=>tx.type==='expense').forEach(tx=>{
+        spendingByCategory[tx.category] = (spendingByCategory[tx.category] || 0) + (-tx.amount);
+      });
+      // Find top category:
+      let topCategory = '', topAmount=0;
+      for(const cat in spendingByCategory){
+        if(spendingByCategory[cat] > topAmount){
+          topAmount = spendingByCategory[cat];
+          topCategory = cat;
+        }
+      }
+      // Format monthly averages:
+      const numMonths = 6;
+      const avgMonthlyExpense = (totalExpenseYTD / numMonths).toFixed(2);
+      const avgMonthlyIncome = (totalIncomeYTD / numMonths).toFixed(2);
+      const savingsRate = ((totalIncomeYTD-totalExpenseYTD)/totalIncomeYTD*100).toFixed(0);
+      // Income Expense by 6 months example
+      const incomeSeries = [4000, 3000, 2000, 2800, 1900, 2300];
+      const expenseSeries = [2000, 1300, 10000, 3800, 4600, 3700];
+      // Spending categories data for chart
+      const categoryLabels = Object.keys(spendingByCategory);
+      const categoryValues = Object.values(spendingByCategory);
+
+      let html = `
+        <section class="page-section" aria-label="Analytics Dashboard">
+          <h1>Analytics</h1>
+          <p class="subtitle">Visualize your spending patterns and financial insights</p>
+
+          <div class="analytics-cards" role="list">
+            <div class="analytics-card" role="listitem" aria-label="Top spending category">
+              <p class="label">Top Category</p>
+              <p class="value">$${topAmount.toFixed(2)}</p>
+            </div>
+            <div class="analytics-card" role="listitem" aria-label="Total income year to date">
+              <p class="label">Total Income (YTD)</p>
+              <p class="value">$${totalIncomeYTD.toFixed(2)}</p>
+            </div>
+            <div class="analytics-card red" role="listitem" aria-label="Total expenses year to date">
+              <p class="label">Total Expense (YTD)</p>
+              <p class="value">$${totalExpenseYTD.toFixed(2)}</p>
+            </div>
+          </div>
+
+          <div class="charts-row" role="region" aria-label="Income and Expense Charts">
+            <div class="chart-box">
+              <h3>Income vs Expense</h3>
+              <canvas id="barChart" width="360" height="260" aria-label="Income vs Expense Bar Chart" role="img"></canvas>
+            </div>
+            <div class="chart-box">
+              <h3>Spending by Category</h3>
+              <canvas id="pieChart" width="360" height="260" aria-label="Spending by Category Pie Chart" role="img"></canvas>
+            </div>
+          </div>
+
+          <div class="analytics-summary" role="region" aria-label="Spending summary">
+            <div><strong class="green">${savingsRate}%</strong><span>Savings Rate</span></div>
+            <div><strong>$${avgMonthlyExpense}</strong><span>Average Monthly Expense</span></div>
+            <div><strong>$${avgMonthlyIncome}</strong><span>Average Monthly Income</span></div>
+          </div>
+        </section>
+      `;
+      mainContent.innerHTML = html;
+
+      drawBarChart(incomeSeries, expenseSeries);
+      drawPieChart(spendingByCategory);
+    }
+
+    // --- Categories Page ---
+    function renderCategoriesPage(){
+      // use persistent categories
+      const incomeCategories = categories.filter(c=>c.type==='income');
+      const expenseCategories = categories.filter(c=>c.type==='expense');
+
+      const html = `
+        <section class="page-section" aria-label="Categories">
+          <h1>Categories</h1>
+          <p class="subtitle">Manage your transaction categories</p>
+          <div style="display:flex; justify-content:flex-end; margin-bottom:1rem;"><button class="btn-add-trans" id="btnAddCategory">+ Add Category</button></div>
+          <div class="categories-row">
+            <div class="category-panel" aria-label="Income Categories">
+              <h3><span style="display:inline-block;background:#ecfdf6;border-radius:8px;padding:6px;margin-right:6px;">⬤</span> Income Categories (${incomeCategories.length})</h3>
+              <ul class="category-list">
+                ${incomeCategories.map((cat, idx) => `
+                  <li class="category-item" data-idx="${idx}" data-type="income">
+                    <div class="category-left">
+                      <span class="category-dot" style="background:#10b981"></span>
+                      <div>
+                        <div style="font-weight:700;">${cat.name}</div>
+                        <div style="font-size:0.85rem;color:#64748b;">Income</div>
+                      </div>
+                    </div>
+                    <div class="category-actions">
+                      <button class="btn-edit-cat" data-name="${cat.name}" data-type="income">✏️</button>
+                      <button class="btn-del-cat" data-name="${cat.name}" data-type="income">🗑️</button>
+                    </div>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+            <div class="category-panel" aria-label="Expense Categories">
+              <h3 style="color:#ef4444;"><span style="display:inline-block;background:#fff1f2;border-radius:8px;padding:6px;margin-right:6px;">⬤</span> Expense Categories (${expenseCategories.length})</h3>
+              <ul class="category-list">
+                ${expenseCategories.map((cat, idx) => `
+                  <li class="category-item" data-idx="${idx}" data-type="expense">
+                    <div class="category-left">
+                      <span class="category-dot" style="background:${cat.name==='Transportation'?'#ef4444':cat.name==='Food'?'#10b981':'#3b82f6'}"></span>
+                      <div>
+                        <div style="font-weight:700;">${cat.name}</div>
+                        <div style="font-size:0.85rem;color:#64748b;">Expense</div>
+                      </div>
+                    </div>
+                    <div class="category-actions">
+                      <button class="btn-edit-cat" data-name="${cat.name}" data-type="expense">✏️</button>
+                      <button class="btn-del-cat" data-name="${cat.name}" data-type="expense">🗑️</button>
+                    </div>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          </div>
+        </section>
+      `;
+
+      mainContent.innerHTML = html;
+      // Bind Add
+      document.getElementById('btnAddCategory').addEventListener('click', ()=>{
+        const name = prompt('Enter category name:');
+        if(!name) return;
+        let type = prompt('Type (enter income or expense):','expense');
+        if(!type) return;
+        type = type.toLowerCase() === 'income' ? 'income' : 'expense';
+        categories.push({name: name.trim(), type});
+        saveCategories(categories);
+        renderCategoriesPage();
+      });
+
+      // Edit handlers
+      Array.from(document.querySelectorAll('.btn-edit-cat')).forEach(btn=>{
+        btn.addEventListener('click', e=>{
+          const name = btn.getAttribute('data-name');
+          const type = btn.getAttribute('data-type');
+          const catIndex = categories.findIndex(c=>c.name===name && c.type===type);
+          if(catIndex === -1) return alert('Category not found');
+          const newName = prompt('Edit category name:', name);
+          if(!newName) return;
+          let newType = prompt('Type (income or expense):', type);
+          if(!newType) return;
+          newType = newType.toLowerCase() === 'income' ? 'income' : 'expense';
+          categories[catIndex].name = newName.trim();
+          categories[catIndex].type = newType;
+          saveCategories(categories);
+          renderCategoriesPage();
+        });
+      });
+
+      // Delete handlers
+      Array.from(document.querySelectorAll('.btn-del-cat')).forEach(btn=>{
+        btn.addEventListener('click', e=>{
+          const name = btn.getAttribute('data-name');
+          const type = btn.getAttribute('data-type');
+          if(!confirm(`Delete category "${name}"?`)) return;
+          categories = categories.filter(c=>!(c.name===name && c.type===type));
+          saveCategories(categories);
+          renderCategoriesPage();
+        });
+      });
+    }
+
+    // --- Settings Page ---
+
+    function renderSettingsPage(){
+      let html = `
+        <section class="page-section" aria-label="Account Settings">
+          <h1>Settings</h1>
+          <p class="subtitle">Manage your account preferences and settings</p>
+
+          <div class="settings-section" aria-labelledby="profileSettingsHeading">
+            <h2 id="profileSettingsHeading">Profile Settings</h2>
+            <label for="userFullName">Full Name</label>
+            <input id="userFullName" type="text" value="${currentUserName}" />
+            <label for="userEmail">Email Address</label>
+            <input id="userEmail" type="email" value="user@example.com" />
+            <button class="btn-settings" id="btnChangePassword" aria-label="Change Password">Change Password</button>
+          </div>
+
+          <div class="settings-section" aria-labelledby="preferencesHeading">
+            <h2 id="preferencesHeading">Preferences</h2>
+            <label for="currencySelect">Currency</label>
+            <select id="currencySelect" aria-label="Currency selector">
+              <option selected>US Dollar (USD)</option>
+              <option>Euro (EUR)</option>
+              <option>British Pound (GBP)</option>
+            </select>
+            <label>
+              <input type="checkbox" id="emailNotifications" checked /> Email Notifications
+              <p style="margin: 0.35rem 0 0 2.4rem; color:#94a3b8; font-size:0.9rem;">Receive updates about your finances</p>
+            </label>
+          </div>
+
+          <div class="settings-section" aria-labelledby="dataManagementHeading">
+            <h2 id="dataManagementHeading">Data Management</h2>
+            <button class="btn-settings primary" id="btnExportCSV" aria-label="Export transactions as CSV">Export Transactions as CSV</button>
+            <p style="font-size:0.85rem; color:#667085; margin-top: 1rem;">Download all your transaction data in CSV format for backup or analysis.</p>
+          </div>
+
+          <div class="settings-section" aria-labelledby="securityHeading">
+            <h2 id="securityHeading">Security</h2>
+            <button class="btn-settings" id="btnTwoFactor" aria-label="Enable Two-Factor Authentication">Enable Two-Factor Authentication</button>
+            <p style="margin-top: 0.4rem; color:#94a3b8; font-size:0.9rem;">Add an extra layer of security to your account</p>
+          </div>
+
+          <div class="settings-section" aria-labelledby="dangerZoneHeading" style="background:#fef2f2; border:1.5px solid #fecaca;">
+            <h2 id="dangerZoneHeading" style="color:#b91c1c;">Danger Zone</h2>
+            <p class="danger-zone-text">These actions cannot be undone. Please proceed with caution.</p>
+            <button class="btn-danger-zone" id="btnDeleteAccount" aria-label="Delete Account">Delete Account</button>
+          </div>
+        </section>
+      `;
+      mainContent.innerHTML = html;
+
+      // Bind settings buttons
+      document.getElementById('btnExportCSV').addEventListener('click', exportTransactionsCSV);
+      document.getElementById('btnDeleteAccount').addEventListener('click', ()=>{
+        alert('Account deletion is not implemented in demo.');
+      });
+      document.getElementById('btnTwoFactor').addEventListener('click', () => {
+        alert('Two-Factor Authentication setup not implemented in demo.');
+      });
+      document.getElementById('btnChangePassword').addEventListener('click', async () => {
+        // simple mock password change flow using prompts
+        const current = prompt('Enter current password:');
+        if(current === null) return;
+        const npwd = prompt('Enter new password (min 8 chars):');
+        if(npwd === null) return;
+        if(npwd.length < 8){
+          alert('Password must be at least 8 characters.');
+          return;
+        }
+        const confirmPwd = prompt('Confirm new password:');
+        if(confirmPwd !== npwd){
+          alert('Passwords do not match.');
+          return;
+        }
+        // store mock fingerprint in localStorage (demo only)
+        localStorage.setItem('fh_password_set', 'true');
+        alert('Password changed successfully (demo).');
+      });
+    }
+
+    // --------------------- Chart Drawing ---------------------
+    // Drawing simple line chart for Balance trend in Dashboard
+    function drawLineChart() {
+      const canvas = document.getElementById('lineChart');
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.clearRect(0,0,860,300);
+      const dataPoints = [
+        2300, 2250, 2400, 2500, 2800, 3000, 2900, 2500, 2300, 2400,
+        2700, 2800, 2600, 2300, 2350, 2500, 2250, 2275, 2400, 2200,
+        2300, 2650, 2500, 2300, 2050, 1950, 2100, 2350, 2400, 2200
+      ];
+      const margin = 40, height = 260, width = 820;
+      const minY = 0, maxY = 3000;
+      ctx.strokeStyle = '#d1fae5'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(margin, margin); ctx.lineTo(margin, margin + height); ctx.lineTo(margin + width, margin + height); ctx.stroke();
+      ctx.strokeStyle = '#10b981'; ctx.fillStyle = '#10b981'; ctx.lineWidth = 2.5; ctx.beginPath();
+      const pointCoords = [];
+      dataPoints.forEach((point,i) => {
+        const x = margin + (width * i / (dataPoints.length - 1));
+        const y = margin + height - ((point - minY) / (maxY - minY) * height);
+        pointCoords.push({x, y, value: point, idx: i});
+        if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        ctx.moveTo(x, y); ctx.arc(x,y,3,0, 2*Math.PI);
+      });
+      ctx.stroke();
+      ctx.fillStyle = '#667085'; ctx.font = '12px "Segoe UI"'; ctx.textAlign = 'center';
+      const labels = ['Nov 1', 'Nov 4', 'Nov 10', 'Nov 15', 'Nov 20', 'Nov 25', 'Dec 6'];
+      const labelPosX = [0,4,9,14,19,24,29].map(i => margin + (width * i / (dataPoints.length-1)));
+      labels.forEach((label,i) => { ctx.fillText(label, labelPosX[i], margin + height + 20); });
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11px "Segoe UI"'; ctx.textAlign = 'right';
+      [0, 1000, 2000, 3000].forEach(val => { const y = margin + height - ((val - minY) / (maxY - minY) * height); ctx.fillText(val.toString(), margin - 10, y + 3); });
+      
+      if(!canvas._tooltip){ canvas._tooltip = document.createElement('div'); canvas._tooltip.className = 'chart-tooltip'; document.body.appendChild(canvas._tooltip); }
+      if(!canvas._lineHoverAttached){
+        canvas.addEventListener('mousemove', (ev)=>{
+          const rect = canvas.getBoundingClientRect(); const mx = ev.clientX - rect.left; const my = ev.clientY - rect.top; const threshold = 12;
+          let closest = null, closestDist = threshold;
+          pointCoords.forEach(pt=>{ const dist = Math.sqrt((pt.x - mx)**2 + (pt.y - my)**2); if(dist < closestDist){ closestDist = dist; closest = pt; } });
+          if(closest){ canvas._tooltip.textContent = `Day ${closest.idx+1}: $${closest.value.toFixed(2)}`; canvas._tooltip.classList.add('visible'); canvas._tooltip.style.left = (rect.left + closest.x - 50) + 'px'; canvas._tooltip.style.top = (rect.top + closest.y - 50) + 'px'; } else { canvas._tooltip.classList.remove('visible'); }
+        });
+        canvas.addEventListener('mouseleave', ()=>{ canvas._tooltip.classList.remove('visible'); });
+        canvas._lineHoverAttached = true;
+      }
+    }
+
+    // Draw Bar chart for income vs expense for Analytics page
+    function drawBarChart(incomeData, expenseData){
+      const canvas = document.getElementById('barChart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const labels = ['Jul','Aug','Sep','Oct','Nov','Dec'];
+      const maxVal = 10000;
+      const w = 40;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.strokeStyle = '#e7f4eb'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(50,240); ctx.lineTo(350,240); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(50,30); ctx.lineTo(50,240); ctx.stroke();
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11px "Segoe UI"'; ctx.textAlign = 'right';
+      [0, 2500, 5000, 7500, 10000].forEach(val => { const y = 240 - ((val / maxVal) * 200); ctx.fillText(val.toString(), 40, y + 3); });
+      const barRects = [];
+      for(let i=0;i<labels.length;i++){
+        const xBase = 65 + i * 50;
+        const incH = (incomeData[i]/maxVal)*200;
+        ctx.fillStyle = '#10b981'; ctx.fillRect(xBase, 240 - incH, w, incH);
+        barRects.push({type:'income', x: xBase, y: 240-incH, w, h: incH, value: incomeData[i], month: labels[i]});
+        const expH = (expenseData[i]/maxVal)*200;
+        ctx.fillStyle = '#ef4444'; ctx.fillRect(xBase + w + 5, 240 - expH, w, expH);
+        barRects.push({type:'expense', x: xBase+w+5, y: 240-expH, w, h: expH, value: expenseData[i], month: labels[i]});
+        ctx.fillStyle = '#64748b'; ctx.font = '12px "Segoe UI"'; ctx.textAlign = 'center';
+        ctx.fillText(labels[i], xBase + w - 5, 255);
+        ctx.fillText(incomeData[i], xBase + w/2, 240 - incH - 10);
+        ctx.fillText(expenseData[i], xBase + w + 5 + w/2, 240 - expH - 10);
+      }
+      canvas._barRects = barRects;
+      if(!canvas._tooltip){ canvas._tooltip = document.createElement('div'); canvas._tooltip.className = 'chart-tooltip'; document.body.appendChild(canvas._tooltip); }
+      if(!canvas._barHoverAttached){
+        canvas.addEventListener('mousemove', (ev)=>{
+          const rect = canvas.getBoundingClientRect(); const mx = ev.clientX - rect.left; const my = ev.clientY - rect.top;
+          let hovered = null;
+          barRects.forEach(bar=>{ if(mx >= bar.x && mx <= bar.x + bar.w && my >= bar.y && my <= bar.y + bar.h){ hovered = bar; } });
+          if(hovered){ const txt = `${hovered.month} - ${hovered.type.charAt(0).toUpperCase()+hovered.type.slice(1)}: $${hovered.value}`; canvas._tooltip.textContent = txt; canvas._tooltip.classList.add('visible'); canvas._tooltip.style.left = (rect.left + hovered.x + hovered.w/2 - 50) + 'px'; canvas._tooltip.style.top = (rect.top + hovered.y - 50) + 'px'; } else { canvas._tooltip.classList.remove('visible'); }
+        });
+        canvas.addEventListener('mouseleave', ()=>{ canvas._tooltip.classList.remove('visible'); });
+        canvas._barHoverAttached = true;
+      }
+    }
+
+    // Draw Pie chart spending by category for Analytics page
+    function drawPieChart(spendingByCategory){
+      const canvas = document.getElementById('pieChart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      const centerX = canvas.width/2;
+      const centerY = canvas.height/2;
+      const radius = Math.min(centerX, centerY) - 20;
+      const colors = ['#10b981','#3b82f6','#f59e0b','#ef4444','#8b5cf6','#ec4899'];
+      const data = Object.values(spendingByCategory);
+      const labels = Object.keys(spendingByCategory);
+      const total = data.reduce((a,b)=>a+b,0);
+      const sliceData = [];
+      let startAngle = -Math.PI/2;
+      for(let i=0; i<data.length; i++){
+        const sliceAngle = (data[i]/total)*(Math.PI*2);
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.arc(centerX, centerY, radius, startAngle, startAngle + sliceAngle);
+        ctx.closePath();
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fill();
+        sliceData.push({label: labels[i], value: data[i], startAngle, endAngle: startAngle+sliceAngle, color: colors[i%colors.length]});
+        const midAngle = startAngle + sliceAngle/2;
+        const labelX = centerX + (radius*0.6)*Math.cos(midAngle);
+        const labelY = centerY + (radius*0.6)*Math.sin(midAngle);
+        ctx.fillStyle = '#1f2937';
+        ctx.font = '13px "Segoe UI"';
+        ctx.textAlign = midAngle > Math.PI ? 'end' : 'start';
+        ctx.fillText(`${labels[i]}: $${data[i].toFixed(2)}`, labelX, labelY);
+        startAngle += sliceAngle;
+      }
+      canvas._sliceData = sliceData;
+      canvas._pieCenter = {x: centerX, y: centerY};
+      canvas._pieRadius = radius;
+      if(!canvas._tooltip){ canvas._tooltip = document.createElement('div'); canvas._tooltip.className = 'chart-tooltip'; document.body.appendChild(canvas._tooltip); }
+      if(!canvas._pieHoverAttached){
+        canvas.addEventListener('mousemove', (ev)=>{
+          const rect = canvas.getBoundingClientRect(); const mx = ev.clientX - rect.left; const my = ev.clientY - rect.top;
+          const dx = mx - canvas._pieCenter.x; const dy = my - canvas._pieCenter.y;
+          const dist = Math.sqrt(dx*dx + dy*dy);
+          let hovered = null;
+          if(dist > 20 && dist < canvas._pieRadius){
+            let angle = Math.atan2(dy, dx); if(angle < -Math.PI/2) angle += Math.PI*2;
+            for(let slice of sliceData){ if(angle >= slice.startAngle && angle <= slice.endAngle){ hovered = slice; break; } }
+          }
+          if(hovered){ canvas._tooltip.textContent = `${hovered.label}: $${hovered.value.toFixed(2)}`; canvas._tooltip.classList.add('visible'); canvas._tooltip.style.left = (rect.left + canvas._pieCenter.x + 60*Math.cos(hovered.startAngle + (hovered.endAngle-hovered.startAngle)/2)) + 'px'; canvas._tooltip.style.top = (rect.top + canvas._pieCenter.y + 60*Math.sin(hovered.startAngle + (hovered.endAngle-hovered.startAngle)/2)) + 'px'; } else { canvas._tooltip.classList.remove('visible'); }
+        });
+        canvas.addEventListener('mouseleave', ()=>{ canvas._tooltip.classList.remove('visible'); });
+        canvas._pieHoverAttached = true;
+      }
+    }
+
+    // Modal handlers
+    let modalTransactionType = 'expense'; // or 'income'
+    function openAddTransactionModal(){
+      modalOverlay.classList.add('active');
+      modalOverlay.setAttribute('aria-hidden', 'false');
+      modalAddBtn.disabled = true;
+      transactionForm.reset();
+      modalTransactionType = 'expense';
+      modalTabButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.type === modalTransactionType);
+        btn.setAttribute('aria-pressed', btn.dataset.type === modalTransactionType);
+      });
+      setDefaultDateToday();
+      amountInput.focus();
+    }
+
+    function closeAddTransactionModal(){
+      modalOverlay.classList.remove('active');
+      modalOverlay.setAttribute('aria-hidden', 'true');
+    }
+
+    function setDefaultDateToday(){
+      let today = new Date().toISOString().substr(0,10);
+      dateInput.value = today;
+    }
+
+    // Modal tab switch
+    modalTabs.addEventListener('click', e=>{
+      if(e.target.tagName !== 'BUTTON') return;
+      modalTransactionType = e.target.dataset.type;
+      modalTabButtons.forEach(btn => {
+        btn.classList.toggle('active', btn === e.target);
+        btn.setAttribute('aria-pressed', btn === e.target);
+      });
+      categorySelect.value = 'Salary';
+      validateTransactionForm();
+    });
+
+    modalCloseBtn.addEventListener('click', closeAddTransactionModal);
+    modalCancelBtn.addEventListener('click', closeAddTransactionModal);
+
+    // Validate form fields
+    function validateTransactionForm(){
+      const amountVal = parseFloat(amountInput.value);
+      const categoryVal = categorySelect.value.trim();
+      const dateVal = dateInput.value;
+      const descVal = descriptionInput.value.trim();
+      const valid = !isNaN(amountVal) && amountVal > 0 && categoryVal !== '' && dateVal !== '' && descVal.length > 0;
+      modalAddBtn.disabled = !valid;
+    }
+    transactionForm.addEventListener('input', validateTransactionForm);
+
+    // Receipt upload label click triggers file input
+    fileInputLabel.addEventListener('keypress', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        receiptUpload.click();
+      }
+    });
+    fileInputLabel.addEventListener('click', e => receiptUpload.click());
+
+    // Handle form submit
+    transactionForm.addEventListener('submit', async e=>{
+      e.preventDefault();
+      if(modalAddBtn.disabled) return;
+      // Build transaction object
+      const amt = parseFloat(amountInput.value);
+      const cat = categorySelect.value;
+      const date = dateInput.value;
+      const desc = descriptionInput.value.trim();
+      const receipt = receiptUpload.files[0] || null;
+
+      const newTxn = {
+        title: desc,
+        category: cat,
+        amount: modalTransactionType === 'income' ? amt : -amt,
+        date: date,
+        type: modalTransactionType
+      };
+
+      // If user logged in, save to Firestore, otherwise store locally
+      if(isLoggedIn && auth.currentUser){
+        try{
+          const user = auth.currentUser;
+          const docRef = await db.collection('users').doc(user.uid).collection('transactions').add(Object.assign({}, newTxn, { createdAt: new Date().toISOString() }));
+          newTxn.id = docRef.id;
+        }catch(err){
+          console.error('Failed to save transaction to Firebase', err);
+          newTxn.id = Date.now();
+        }
+      } else {
+        newTxn.id = Date.now();
+      }
+
+      transactions.unshift(newTxn);
+      closeAddTransactionModal();
+      // Refresh current page content accordingly
+      renderCurrentPage();
+    });
+
+    // Load transactions for current user from Firestore
+    async function loadTransactionsFromFirebase(){
+      if(!auth || !auth.currentUser) return;
+      try{
+        const user = auth.currentUser;
+        const snapshot = await db.collection('users').doc(user.uid).collection('transactions').orderBy('date','desc').get();
+        transactions = [];
+        snapshot.forEach(doc => {
+          const data = doc.data();
+          transactions.push({ id: doc.id, title: data.title, category: data.category, amount: data.amount, date: data.date, type: data.type });
+        });
+      }catch(err){
+        console.error('Error loading transactions from Firebase', err);
+      }
+    }
+
+    // =========================
+    // Login / Create Account UI Logic
+    // =========================
+
+    // Show/hide forms on tab click
+    function switchToForm(formName){
+      if(formName === 'signin'){
+        tabSignin.classList.add('active');
+        tabSignin.setAttribute('aria-selected','true');
+        tabCreate.classList.remove('active');
+        tabCreate.setAttribute('aria-selected','false');
+        formSignIn.style.display = '';
+        formCreate.style.display = 'none';
+        signinEmail.focus();
+      } else {
+        tabCreate.classList.add('active');
+        tabCreate.setAttribute('aria-selected','true');
+        tabSignin.classList.remove('active');
+        tabSignin.setAttribute('aria-selected','false');
+        formCreate.style.display = '';
+        formSignIn.style.display = 'none';
+        createFullName.focus();
+      }
+      clearSigninForm();
+      clearCreateForm();
+    }
+    tabSignin.addEventListener('click', ()=>switchToForm('signin'));
+    tabCreate.addEventListener('click', ()=>switchToForm('create'));
+
+    // Validate Sign In form inputs
+    function validateSignIn(){
+      const emailVal = signinEmail.value.trim();
+      const pwdVal = signinPassword.value.trim();
+      btnSignIn.disabled = !(emailVal && pwdVal);
+    }
+    signinEmail.addEventListener('input', validateSignIn);
+    signinPassword.addEventListener('input', validateSignIn);
+
+    // Validate Create Account inputs and password length
+    function validateCreate(){
+      const fullNameVal = createFullName.value.trim();
+      const emailVal = createEmail.value.trim();
+      const pwdVal = createPassword.value.trim();
+      const valid = fullNameVal.length > 0 && emailVal.length > 0 && pwdVal.length >= 8;
+      btnCreateAccount.disabled = !valid;
+    }
+    createFullName.addEventListener('input', validateCreate);
+    createEmail.addEventListener('input', validateCreate);
+    createPassword.addEventListener('input', validateCreate);
+
+    // Clear login and create forms
+    function clearSigninForm(){
+      signinEmail.value = '';
+      signinPassword.value = '';
+      btnSignIn.disabled = true;
+    }
+    function clearCreateForm(){
+      createFullName.value = '';
+      createEmail.value = '';
+      createPassword.value = '';
+      btnCreateAccount.disabled = true;
+    }
+
+    // Handle Sign In and Create Account using Firebase
+    formSignIn.addEventListener('submit', async e=>{
+      e.preventDefault();
+      const email = signinEmail.value.trim();
+      const password = signinPassword.value.trim();
+      try{
+        const userCred = await auth.signInWithEmailAndPassword(email, password);
+        const user = userCred.user;
+        // load user profile from Firestore
+        const ud = await db.collection('users').doc(user.uid).get();
+        if(ud.exists){
+          currentUserName = ud.data().fullName || email.split('@')[0];
+          if(ud.data().categories) { categories = ud.data().categories; saveCategories(categories); }
+        } else {
+          currentUserName = email.split('@')[0];
+        }
+        isLoggedIn = true;
+        loginRegister.style.display = 'none';
+        showSidebarAndMain();
+        await loadTransactionsFromFirebase();
+        renderDashboardPage();
+      }catch(err){
+        alert('Sign in error: ' + err.message);
+      }
+    });
+
+    formCreate.addEventListener('submit', async e=>{
+      e.preventDefault();
+      const email = createEmail.value.trim();
+      const password = createPassword.value.trim();
+      const fullName = createFullName.value.trim() || email.split('@')[0];
+      try{
+        const userCred = await auth.createUserWithEmailAndPassword(email, password);
+        const user = userCred.user;
+        // Ensure auth token is available before writing user document
+        try {
+          await auth.currentUser.getIdToken(true);
+        } catch(tokenErr){
+          console.warn('Token refresh failed (will still attempt write):', tokenErr);
+        }
+
+        // Try write, retry once after forcing token refresh if permission error occurs
+        try {
+          await db.collection('users').doc(user.uid).set({
+            fullName,
+            email,
+            createdAt: new Date().toISOString(),
+            categories: categories
+          });
+        } catch(writeErr){
+          console.warn('Initial write failed, attempting token refresh and retry:', writeErr);
+          try{
+            await auth.currentUser.getIdToken(true);
+            await db.collection('users').doc(user.uid).set({
+              fullName,
+              email,
+              createdAt: new Date().toISOString(),
+              categories: categories
+            });
+          }catch(finalErr){
+            console.error('Retry write failed:', finalErr);
+            throw finalErr;
+          }
+        }
+
+        currentUserName = fullName;
+        isLoggedIn = true;
+        loginRegister.style.display = 'none';
+        showSidebarAndMain();
+        await loadTransactionsFromFirebase();
+        renderDashboardPage();
+      }catch(err){
+        alert('Sign up error: ' + err.message);
+      }
+    });
+
+    // Show sidebar and main content after logged in
+    function showSidebarAndMain(){
+      sidebar.style.display = 'flex';
+      mainContent.style.display = 'block';
+      if(marketing) marketing.style.display = 'none';
+    }
+    function hideSidebarAndMain(){
+      sidebar.style.display = 'none';
+      mainContent.style.display = 'none';
+      if(marketing) marketing.style.display = 'block';
+    }
+
+    // Start with logged out
+    function setupInitialView(){
+      hideSidebarAndMain();
+      loginRegister.style.display = 'block';
+      if(marketing) marketing.style.display = 'block';
+      switchToForm('signin');
+    }
+
+    // Handle navigation clicks
+    navLinks.forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        if(!isLoggedIn) return;
+        navLinks.forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+        renderPage(link.dataset.page);
+      });
+    });
+
+    // Show confirmation modal for Sign Out
+    signoutBtn.addEventListener('click', ()=>{
+      confirmOverlay.classList.add('active');
+      confirmOverlay.setAttribute('aria-hidden','false');
+      confirmCancelBtn.focus();
+    });
+    confirmCancelBtn.addEventListener('click', ()=>{
+      confirmOverlay.classList.remove('active');
+      confirmOverlay.setAttribute('aria-hidden','true');
+      signoutBtn.focus();
+    });
+    confirmSignOutBtn.addEventListener('click', async () => {
+      try{
+        await auth.signOut();
+      }catch(e){
+        console.error('Sign out error', e);
+      }
+      isLoggedIn = false;
+      currentUserName = 'Guest';
+      confirmOverlay.classList.remove('active');
+      confirmOverlay.setAttribute('aria-hidden','true');
+      loginRegister.style.display = 'block';
+      hideSidebarAndMain();
+      clearSigninForm();
+      switchToForm('signin');
+      navLinks.forEach(l => l.classList.remove('active'));
+      navLinks[0].classList.add('active');
+      mainContent.innerHTML = '';
+    });
+
+    // Render selected page
+    function renderPage(page){
+      switch(page){
+        case 'dashboard': renderDashboardPage(); break;
+        case 'transactions': renderTransactionsPage(); break;
+        case 'categories': renderCategoriesPage(); break;
+        case 'analytics': renderAnalyticsPage(); break;
+        case 'settings': renderSettingsPage(); break;
+      }
+    }
+    // Render current active page (needed after add transaction)
+    function renderCurrentPage(){
+      const activeLink = sidebar.querySelector('.nav-link.active');
+      if(activeLink){
+        renderPage(activeLink.dataset.page);
+      }
+    }
+
+    // Export transactions as CSV file
+    function exportTransactionsCSV(){
+      if(transactions.length === 0){
+        alert('No transactions to export.');
+        return;
+      }
+      const csvRows = [
+        ['ID','Title','Category','Amount','Date','Type'],
+        ...transactions.map(tx => [
+          tx.id, tx.title, tx.category, tx.amount.toFixed(2), tx.date, tx.type
+        ])
+      ].map(e => e.join(','));
+      const csvString = csvRows.join('\n');
+      const blob = new Blob([csvString], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'transactions.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Initialize app
+    function init(){
+      setupInitialView();
+
+      // Hamburger menu functionality
+      const hamburgerBtn = document.getElementById('hamburgerBtn');
+      const sidebarOverlay = document.getElementById('sidebarOverlay');
+      
+      function toggleMenu(){
+        sidebar.classList.toggle('active');
+        sidebarOverlay.classList.toggle('active');
+        hamburgerBtn.setAttribute('aria-expanded', sidebar.classList.contains('active'));
+      }
+      
+      function closeMenu(){
+        sidebar.classList.remove('active');
+        sidebarOverlay.classList.remove('active');
+        hamburgerBtn.setAttribute('aria-expanded', 'false');
+      }
+      
+      hamburgerBtn.addEventListener('click', toggleMenu);
+      sidebarOverlay.addEventListener('click', closeMenu);
+      
+      // Close menu when clicking a nav link
+      navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+          setTimeout(closeMenu, 100);
+        });
+      });
+      
+      // Close menu on window resize to desktop
+      window.addEventListener('resize', () => {
+        if(window.innerWidth > 940){
+          closeMenu();
+        }
+      });
+
+      // Bind global export CSV handler
+      document.addEventListener('click', e => {
+        if(e.target && e.target.id === 'btnExportCSV'){
+          exportTransactionsCSV();
+        }
+      });
+    }
+
+    // Initialize on DOM ready
+    window.addEventListener('DOMContentLoaded', init);
+  })();
+</script>
+</body>
+</html>
